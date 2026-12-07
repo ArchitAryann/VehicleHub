@@ -150,6 +150,41 @@ public class DataInitializer implements CommandLineRunner {
                 "/assets/vehicles/scooter-classic.svg", VehicleStatus.AVAILABLE,
                 List.of("/assets/vehicles/scooter-classic.svg"));
 
+        createVehicle("Tata", "Nexon EV Max", "KA-01-VH-1005", VehicleCategory.CAR,
+                FuelType.ELECTRIC, TransmissionType.AUTOMATIC, 5, "437 km/charge",
+                "3900.00", "8000.00", blrHub,
+                "Practical electric SUV with a spacious cabin, fast charging, connected features, and a smooth city ride.",
+                "/assets/vehicles/car-ev.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/car-ev.svg"));
+
+        createVehicle("Mahindra", "XUV700 AX7", "KA-01-VH-1006", VehicleCategory.CAR,
+                FuelType.DIESEL, TransmissionType.AUTOMATIC, 7, "16.5 km/l",
+                "4600.00", "9000.00", blrAir,
+                "Feature-rich seven-seater SUV with panoramic skyroof, ADAS safety, and comfortable long-distance touring.",
+                "/assets/vehicles/car-suv.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/car-suv.svg"));
+
+        createVehicle("Yamaha", "MT-15 V2", "KA-01-VH-2004", VehicleCategory.BIKE,
+                FuelType.PETROL, TransmissionType.MANUAL, 2, "48.0 km/l",
+                "1200.00", "3000.00", blrHub,
+                "Lightweight street motorcycle with agile handling, LED lighting, and an economical liquid-cooled engine.",
+                "/assets/vehicles/bike-sport.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/bike-sport.svg"));
+
+        createVehicle("TVS", "Apache RTR 200", "DL-01-VH-2005", VehicleCategory.BIKE,
+                FuelType.PETROL, TransmissionType.MANUAL, 2, "38.0 km/l",
+                "1100.00", "2800.00", delHub,
+                "Sporty commuter bike with ride modes, dual-channel ABS, and a responsive engine for city routes.",
+                "/assets/vehicles/bike-sport.svg", VehicleStatus.INACTIVE,
+                List.of("/assets/vehicles/bike-sport.svg"));
+
+        createVehicle("Ola", "S1 Pro Gen 2", "MH-02-VH-3003", VehicleCategory.SCOOTER,
+                FuelType.ELECTRIC, TransmissionType.AUTOMATIC, 2, "195 km/charge",
+                "950.00", "2200.00", mumHub,
+                "Connected electric scooter with long range, multiple ride modes, navigation, and a spacious under-seat bay.",
+                "/assets/vehicles/scooter-ev.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/scooter-ev.svg"));
+
         Coupon welcome = createCoupon("WELCOME15", "15% off on your rental (up to 1500)", DiscountType.PERCENTAGE,
                 "15.00", "1500.00", "1500.00", LocalDate.now().minusMonths(1), LocalDate.now().plusYears(1), 500, 1);
         createCoupon("DRIVE500", "Flat 500 off on bookings above 3000", DiscountType.FIXED,

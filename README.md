@@ -103,6 +103,8 @@ SMTP settings are optional. If `MAIL_HOST` is empty, notification delivery is sk
 2. Start the Spring Boot server (serves both `/api/**` and `../frontend/` on `http://localhost:8080`):
    ```bash
    cd VehicleHub/backend
+   # For a fresh college-demo database, enable the realistic sample dataset first.
+   # PowerShell: $env:SEED_DATA_ENABLED = "true"
    mvn spring-boot:run
    ```
 3. Open `http://localhost:8080/index.html` in your browser.

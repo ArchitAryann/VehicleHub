@@ -25,7 +25,12 @@ INSERT INTO vehicles (id, brand, model, registration_number, category, fuel_type
 (7, 'KTM', '390 Adventure', 'KA-01-VH-2003', 'BIKE', 'PETROL', 'MANUAL', 2, '28.0 km/l', 2100.00, 4500.00, 2, 'Long-travel suspension adventure tourer equipped with traction control, quickshifter, and TFT navigation.', '/assets/vehicles/bike-cruiser.svg', 'MAINTENANCE'),
 (8, 'Ather', '450X Pro', 'KA-01-VH-3001', 'SCOOTER', 'ELECTRIC', 'AUTOMATIC', 2, '150 km/charge', 850.00, 2000.00, 1, 'Smart electric city scooter with touchscreen dashboard, Warp mode acceleration, and onboard navigation.', '/assets/vehicles/scooter-ev.svg', 'AVAILABLE'),
 (9, 'Vespa', 'SXL 150', 'MH-02-VH-3002', 'SCOOTER', 'PETROL', 'AUTOMATIC', 2, '45.0 km/l', 750.00, 1500.00, 3, 'Iconic Italian monocoque steel scooter offering agile urban commuting with ABS and under-seat storage.', '/assets/vehicles/scooter-classic.svg', 'AVAILABLE'),
-(10, 'Honda', 'Activa 6G Smart', 'DL-01-VH-3003', 'SCOOTER', 'PETROL', 'AUTOMATIC', 2, '52.0 km/l', 550.00, 1000.00, 4, 'Reliable everyday urban scooter with silent start, keyless smart fob, and telescopic front suspension.', '/assets/vehicles/scooter-classic.svg', 'AVAILABLE');
+(10, 'Honda', 'Activa 6G Smart', 'DL-01-VH-3003', 'SCOOTER', 'PETROL', 'AUTOMATIC', 2, '52.0 km/l', 550.00, 1000.00, 4, 'Reliable everyday urban scooter with silent start, keyless smart fob, and telescopic front suspension.', '/assets/vehicles/scooter-classic.svg', 'AVAILABLE'),
+(11, 'Tata', 'Nexon EV Max', 'KA-01-VH-1005', 'CAR', 'ELECTRIC', 'AUTOMATIC', 5, '437 km/charge', 3900.00, 8000.00, 1, 'Practical electric SUV with a spacious cabin, fast charging, connected features, and a smooth city ride.', '/assets/vehicles/car-ev.svg', 'AVAILABLE'),
+(12, 'Mahindra', 'XUV700 AX7', 'KA-01-VH-1006', 'CAR', 'DIESEL', 'AUTOMATIC', 7, '16.5 km/l', 4600.00, 9000.00, 2, 'Feature-rich seven-seater SUV with panoramic skyroof, ADAS safety, and comfortable long-distance touring.', '/assets/vehicles/car-suv.svg', 'AVAILABLE'),
+(13, 'Yamaha', 'MT-15 V2', 'KA-01-VH-2004', 'BIKE', 'PETROL', 'MANUAL', 2, '48.0 km/l', 1200.00, 3000.00, 1, 'Lightweight street motorcycle with agile handling, LED lighting, and an economical liquid-cooled engine.', '/assets/vehicles/bike-sport.svg', 'AVAILABLE'),
+(14, 'TVS', 'Apache RTR 200', 'DL-01-VH-2005', 'BIKE', 'PETROL', 'MANUAL', 2, '38.0 km/l', 1100.00, 2800.00, 4, 'Sporty commuter bike with ride modes, dual-channel ABS, and a responsive engine for city routes.', '/assets/vehicles/bike-sport.svg', 'INACTIVE'),
+(15, 'Ola', 'S1 Pro Gen 2', 'MH-02-VH-3003', 'SCOOTER', 'ELECTRIC', 'AUTOMATIC', 2, '195 km/charge', 950.00, 2200.00, 3, 'Connected electric scooter with long range, multiple ride modes, navigation, and a spacious under-seat bay.', '/assets/vehicles/scooter-ev.svg', 'AVAILABLE');
 
 -- Vehicle Images
 INSERT INTO vehicle_images (vehicle_id, image_url, caption, is_primary, sort_order) VALUES
@@ -39,7 +44,12 @@ INSERT INTO vehicle_images (vehicle_id, image_url, caption, is_primary, sort_ord
 (7, '/assets/vehicles/bike-cruiser.svg', 'Adventure Spec', TRUE, 1),
 (8, '/assets/vehicles/scooter-ev.svg', 'Smart Electric Commuter', TRUE, 1),
 (9, '/assets/vehicles/scooter-classic.svg', 'Urban Heritage Finish', TRUE, 1),
-(10, '/assets/vehicles/scooter-classic.svg', 'City Commuter View', TRUE, 1);
+(10, '/assets/vehicles/scooter-classic.svg', 'City Commuter View', TRUE, 1),
+(11, '/assets/vehicles/car-ev.svg', 'Electric SUV Exterior', TRUE, 1),
+(12, '/assets/vehicles/car-suv.svg', 'Premium Seven-Seater Profile', TRUE, 1),
+(13, '/assets/vehicles/bike-sport.svg', 'Street Motorcycle Profile', TRUE, 1),
+(14, '/assets/vehicles/bike-sport.svg', 'Sport Commuter Profile', TRUE, 1),
+(15, '/assets/vehicles/scooter-ev.svg', 'Long Range Electric Scooter', TRUE, 1);
 
 -- Coupons
 INSERT INTO coupons (id, code, description, discount_type, discount_value, min_booking_amount, max_discount_amount, valid_from, valid_until, usage_limit, used_count, active) VALUES
