@@ -69,7 +69,23 @@ public class CouponService {
         }
         Coupon coupon = couponRepository.findByCodeIgnoreCase(code.trim())
                 .orElseThrow(() -> new BadRequestException("Invalid coupon code: " + code.trim()));
+        return assertCouponApplicable(coupon, baseAmount);
+    }
 
+    /**
+     * Locks the coupon row so two concurrent bookings cannot both pass the usage limit.
+     */
+    @Transactional
+    public Coupon lockAndValidateCoupon(String code, BigDecimal baseAmount) {
+        if (code == null || code.isBlank()) {
+            throw new BadRequestException("Coupon code cannot be empty.");
+        }
+        Coupon coupon = couponRepository.findByCodeForUpdate(code.trim())
+                .orElseThrow(() -> new BadRequestException("Invalid coupon code: " + code.trim()));
+        return assertCouponApplicable(coupon, baseAmount);
+    }
+
+    private Coupon assertCouponApplicable(Coupon coupon, BigDecimal baseAmount) {
         if (!coupon.isActive()) {
             throw new BadRequestException("This coupon is currently inactive.");
         }

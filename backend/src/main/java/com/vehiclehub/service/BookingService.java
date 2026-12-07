@@ -102,7 +102,7 @@ public class BookingService {
         BigDecimal discountAmount = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         Coupon appliedCoupon = null;
         if (request.couponCode() != null && !request.couponCode().isBlank()) {
-            appliedCoupon = couponService.validateAndGetCoupon(request.couponCode(), baseAmount);
+            appliedCoupon = couponService.lockAndValidateCoupon(request.couponCode(), baseAmount);
             discountAmount = couponService.computeDiscount(appliedCoupon, baseAmount);
         }
 

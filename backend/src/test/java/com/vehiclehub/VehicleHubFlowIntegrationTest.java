@@ -232,6 +232,12 @@ class VehicleHubFlowIntegrationTest {
                 .andExpect(jsonPath("$.depositStatus").value("HELD"))
                 .andExpect(jsonPath("$.paymentReferenceMasked").value("CARD: **** 4242 (Flow Customer)"));
 
+        mockMvc.perform(post("/api/payments/simulate")
+                        .session(cust1Session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(okPay)))
+                .andExpect(status().isConflict());
+
         mockMvc.perform(get("/api/invoices/booking/" + bookingId).session(cust1Session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalAmount").value(20620.0));

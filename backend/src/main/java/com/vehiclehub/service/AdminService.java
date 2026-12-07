@@ -84,7 +84,11 @@ public class AdminService {
                 if (p.getPaidAt() != null) {
                     YearMonth ym = YearMonth.from(p.getPaidAt().atZone(ZoneId.systemDefault()));
                     if (revenueByMonth.containsKey(ym)) {
-                        BigDecimal net = p.getRentalAmount().subtract(p.getRefundAmount()).max(BigDecimal.ZERO);
+                        BigDecimal rentalRefund = p.getRefundAmount().subtract(p.getDepositAmount()).max(BigDecimal.ZERO);
+                        if (rentalRefund.compareTo(p.getRentalAmount()) > 0) {
+                            rentalRefund = p.getRentalAmount();
+                        }
+                        BigDecimal net = p.getRentalAmount().subtract(rentalRefund);
                         revenueByMonth.put(ym, revenueByMonth.get(ym).add(net));
                     }
                 }

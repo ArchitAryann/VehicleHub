@@ -1,7 +1,8 @@
 let adminVehicles = [];
 let adminLocations = [];
+let adminCoupons = [];
 let chartInstances = {};
-let vehicleModal, maintenanceModal, couponModal, inspectModal;
+let vehicleModal, maintenanceModal, couponModal, inspectModal, locationModal;
 
 document.addEventListener('DOMContentLoaded', async () => {
     await renderNavbar('dashboard');
@@ -12,6 +13,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     maintenanceModal = new bootstrap.Modal(document.getElementById('maintenanceModal'));
     couponModal = new bootstrap.Modal(document.getElementById('couponModal'));
     inspectModal = new bootstrap.Modal(document.getElementById('adminInspectModal'));
+    locationModal = new bootstrap.Modal(document.getElementById('locationModal'));
 
     document.querySelectorAll('.vh-admin-nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchAdminSection(btn.dataset.section));
@@ -21,6 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('maintenance-form').addEventListener('submit', saveMaintenance);
     document.getElementById('coupon-form').addEventListener('submit', saveCoupon);
     document.getElementById('inspection-form').addEventListener('submit', saveInspection);
+    document.getElementById('location-form').addEventListener('submit', saveLocation);
 
     const today = new Date();
     const threeMonthsAgo = new Date(today);
@@ -41,6 +44,7 @@ async function switchAdminSection(section) {
     switch (section) {
         case 'overview': await loadDashboardOverview(); break;
         case 'vehicles': await loadAdminVehicles(); break;
+        case 'hubs': await loadAdminHubs(); break;
         case 'bookings': await loadAdminBookings(); break;
         case 'customers': await loadAdminCustomers(); break;
         case 'payments': await loadAdminPayments(); break;
@@ -55,12 +59,14 @@ async function loadDashboardOverview() {
     try {
         const d = await apiFetch('/api/admin/dashboard');
         document.getElementById('admin-kpis').innerHTML = `
-          <div class="col-6 col-md-4 col-xl-2"><div class="vh-kpi-card"><div class="vh-kpi-label">Customers</div><div class="vh-kpi-value">${d.totalCustomers}</div></div></div>
-          <div class="col-6 col-md-4 col-xl-2"><div class="vh-kpi-card"><div class="vh-kpi-label">Total Vehicles</div><div class="vh-kpi-value">${d.totalVehicles}</div></div></div>
-          <div class="col-6 col-md-4 col-xl-2"><div class="vh-kpi-card"><div class="vh-kpi-label">Available</div><div class="vh-kpi-value text-success">${d.availableVehicles}</div></div></div>
-          <div class="col-6 col-md-4 col-xl-2"><div class="vh-kpi-card"><div class="vh-kpi-label">Maintenance</div><div class="vh-kpi-value text-primary">${d.maintenanceVehicles}</div></div></div>
-          <div class="col-6 col-md-4 col-xl-2"><div class="vh-kpi-card"><div class="vh-kpi-label">Bookings (Active/Done)</div><div class="vh-kpi-value fs-4">${d.totalBookings} <span class="small text-muted">(${d.activeBookings}/${d.completedBookings})</span></div></div></div>
-          <div class="col-6 col-md-4 col-xl-2"><div class="vh-kpi-card"><div class="vh-kpi-label">Net Revenue</div><div class="vh-kpi-value fs-5 mt-2 text-success">${formatCurrency(d.totalRentalRevenue)}</div></div></div>
+          <div class="col-6 col-md-4 col-xl-3"><div class="vh-kpi-card"><div class="vh-kpi-label">Customers</div><div class="vh-kpi-value">${d.totalCustomers}</div></div></div>
+          <div class="col-6 col-md-4 col-xl-3"><div class="vh-kpi-card"><div class="vh-kpi-label">Total Vehicles</div><div class="vh-kpi-value">${d.totalVehicles}</div></div></div>
+          <div class="col-6 col-md-4 col-xl-3"><div class="vh-kpi-card"><div class="vh-kpi-label">Under Maintenance</div><div class="vh-kpi-value text-primary">${d.maintenanceVehicles}</div></div></div>
+          <div class="col-6 col-md-4 col-xl-3"><div class="vh-kpi-card"><div class="vh-kpi-label">Total Bookings</div><div class="vh-kpi-value">${d.totalBookings}</div></div></div>
+          <div class="col-6 col-md-4 col-xl-3"><div class="vh-kpi-card"><div class="vh-kpi-label">Active Bookings</div><div class="vh-kpi-value text-success">${d.activeBookings}</div></div></div>
+          <div class="col-6 col-md-4 col-xl-3"><div class="vh-kpi-card"><div class="vh-kpi-label">Pending Payments</div><div class="vh-kpi-value">${d.pendingPaymentBookings}</div></div></div>
+          <div class="col-6 col-md-4 col-xl-3"><div class="vh-kpi-card"><div class="vh-kpi-label">Completed Bookings</div><div class="vh-kpi-value">${d.completedBookings}</div></div></div>
+          <div class="col-6 col-md-4 col-xl-3"><div class="vh-kpi-card"><div class="vh-kpi-label">Rental Revenue</div><div class="vh-kpi-value fs-5 mt-2 text-success">${formatCurrency(d.totalRentalRevenue)}</div></div></div>
         `;
         renderCharts(d);
     } catch (err) {
@@ -214,7 +220,12 @@ async function saveVehicle(e) {
     }
 }
 
+function emptyTableRow(columns, message) {
+    return `<tr><td colspan="${columns}" class="text-center text-muted py-4">${escapeHtml(message)}</td></tr>`;
+}
+
 async function deactivateVehicle(id) {
+    if (!confirm('Deactivate this vehicle? It will be hidden from new bookings.')) return;
     try {
         await apiFetch(`/api/admin/vehicles/${id}`, { method: 'DELETE' });
         showToast('Vehicle deactivated.', 'success');
@@ -250,7 +261,7 @@ async function loadAdminBookings() {
           ${(b.status === 'PENDING_PAYMENT' || b.status === 'CONFIRMED') ? `<button class="btn btn-sm btn-outline-danger" onclick="adminCancelBooking(${b.id})">Cancel</button>` : ''}
         </td>
       </tr>
-    `).join('');
+    `).join('') || emptyTableRow(7, 'No bookings yet.');
 }
 
 async function completeBooking(id) {
@@ -262,6 +273,7 @@ async function completeBooking(id) {
 }
 
 async function adminCancelBooking(id) {
+    if (!confirm('Cancel this booking and process the refund rules?')) return;
     try {
         await apiFetch(`/api/admin/bookings/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason: 'Cancelled by admin' }) });
         showToast('Booking cancelled.', 'success');
@@ -314,6 +326,8 @@ async function loadAdminCustomers() {
 }
 
 async function toggleCustomer(id, active) {
+    const verb = active ? 'activate' : 'deactivate';
+    if (!confirm(`Do you want to ${verb} this customer?`)) return;
     try {
         await apiFetch(`/api/admin/customers/${id}/status`, { method: 'PATCH', body: JSON.stringify({ active }) });
         showToast('Customer status updated.', 'success');
@@ -343,6 +357,8 @@ async function loadAdminPayments() {
 }
 
 async function updateDeposit(paymentId, depositStatus) {
+    const label = depositStatus === 'FORFEITED' ? 'forfeit this security deposit' : 'release this security deposit';
+    if (!confirm(`Do you want to ${label}? Rental revenue is not changed.`)) return;
     try {
         await apiFetch(`/api/admin/payments/${paymentId}/deposit`, { method: 'PATCH', body: JSON.stringify({ depositStatus }) });
         showToast(`Deposit marked ${depositStatus}.`, 'success');
@@ -415,6 +431,7 @@ async function setMaintenanceStatus(id, status) {
 
 async function loadAdminCoupons() {
     const coupons = await apiFetch('/api/admin/coupons');
+    adminCoupons = coupons;
     document.getElementById('admin-coupons-body').innerHTML = coupons.map(c => `
       <tr>
         <td><strong class="text-primary">${escapeHtml(c.code)}</strong></td>

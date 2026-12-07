@@ -38,7 +38,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<Payment> findAllDetailed();
 
     @Query("""
-        SELECT COALESCE(SUM(p.rentalAmount - p.refundAmount), 0)
+        SELECT COALESCE(SUM(
+            p.rentalAmount - LEAST(p.rentalAmount, GREATEST(p.refundAmount - p.depositAmount, 0))
+        ), 0)
         FROM Payment p
         WHERE p.status IN (com.vehiclehub.model.enums.PaymentStatus.SUCCESS,
                            com.vehiclehub.model.enums.PaymentStatus.PARTIAL_REFUND,

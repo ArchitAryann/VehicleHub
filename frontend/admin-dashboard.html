@@ -16,6 +16,7 @@
             <div class="small text-uppercase text-white-50 fw-bold px-2 mb-2 d-none d-lg-block">Admin Menu</div>
             <button class="vh-admin-nav-btn active" data-section="overview"><i class="bi bi-speedometer2"></i> Overview</button>
             <button class="vh-admin-nav-btn" data-section="vehicles"><i class="bi bi-car-front"></i> Vehicles</button>
+            <button class="vh-admin-nav-btn" data-section="hubs"><i class="bi bi-geo-alt"></i> Pickup Hubs</button>
             <button class="vh-admin-nav-btn" data-section="bookings"><i class="bi bi-calendar-check"></i> Bookings &amp; Inspections</button>
             <button class="vh-admin-nav-btn" data-section="customers"><i class="bi bi-people"></i> Customers</button>
             <button class="vh-admin-nav-btn" data-section="payments"><i class="bi bi-credit-card"></i> Payments</button>
@@ -85,6 +86,39 @@
                                 </tr>
                             </thead>
                             <tbody id="admin-vehicles-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hubs Section -->
+            <section id="sec-hubs" class="admin-section d-none">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h3 class="fw-bold mb-0">Pickup Locations</h3>
+                        <p class="text-muted small mb-0">Hubs customers can choose for pickup and return. Inactive hubs stay on existing bookings and disappear from new searches.</p>
+                    </div>
+                    <button class="btn btn-vh-primary" onclick="openLocationModal()"><i class="bi bi-plus-lg me-1"></i> Add Hub</button>
+                </div>
+                <div class="vh-card p-3 mb-3">
+                    <h6 class="fw-bold">Vehicle categories</h6>
+                    <p class="small text-muted mb-2">Categories are fixed by the database to Car, Bike, and Scooter. Assign them when you add or edit a vehicle. Counts exclude inactive vehicles.</p>
+                    <div class="row g-2" id="category-summary"></div>
+                </div>
+                <div class="vh-card p-3">
+                    <div class="table-responsive">
+                        <table class="table vh-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Hub</th>
+                                    <th>City</th>
+                                    <th>Address</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-hubs-body"></tbody>
                         </table>
                     </div>
                 </div>
@@ -386,11 +420,12 @@
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">Create Discount Coupon</h5>
+            <h5 class="modal-title fw-bold" id="coupon-modal-title">Create Discount Coupon</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <form id="coupon-form">
             <div class="modal-body row g-3">
+              <input type="hidden" id="coup-id" />
               <div class="col-md-6"><label class="form-label small fw-semibold">Code *</label><input type="text" id="coup-code" class="form-control text-uppercase" required /></div>
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Type *</label>
@@ -409,7 +444,36 @@
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-              <button type="submit" class="btn btn-vh-primary">Create Coupon</button>
+              <button type="submit" class="btn btn-vh-primary" id="coupon-save-btn">Create Coupon</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hub Modal -->
+    <div class="modal fade" id="locationModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="location-modal-title">Add Pickup Hub</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="location-form">
+            <div class="modal-body vstack gap-3">
+              <input type="hidden" id="loc-id" />
+              <div><label class="form-label small fw-semibold">Hub name *</label><input type="text" id="loc-name" class="form-control" required maxlength="120" /></div>
+              <div><label class="form-label small fw-semibold">City *</label><input type="text" id="loc-city" class="form-control" required maxlength="80" /></div>
+              <div><label class="form-label small fw-semibold">Address *</label><input type="text" id="loc-address" class="form-control" required maxlength="255" /></div>
+              <div><label class="form-label small fw-semibold">Phone</label><input type="text" id="loc-phone" class="form-control" maxlength="25" /></div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="loc-active" checked />
+                <label class="form-check-label" for="loc-active">Active for new bookings</label>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-vh-primary">Save Hub</button>
             </div>
           </form>
         </div>

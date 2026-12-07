@@ -3,6 +3,7 @@ package com.vehiclehub.service;
 import com.vehiclehub.dto.payment.PaymentResponse;
 import com.vehiclehub.dto.payment.ProcessPaymentRequest;
 import com.vehiclehub.exception.BadRequestException;
+import com.vehiclehub.exception.ConflictException;
 import com.vehiclehub.exception.ForbiddenException;
 import com.vehiclehub.exception.ResourceNotFoundException;
 import com.vehiclehub.model.Booking;
@@ -39,8 +40,10 @@ public class PaymentService {
 
     @Transactional
     public PaymentResponse processSimulatedPayment(Long customerId, ProcessPaymentRequest request) {
-        Booking booking = bookingRepository.findDetailedById(request.bookingId())
+        Booking booking = bookingRepository.findByIdForUpdate(request.bookingId())
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found with id: " + request.bookingId()));
+        booking.getCustomer().getFullName();
+        booking.getVehicle().getBrand();
 
         if (!booking.getCustomer().getId().equals(customerId)) {
             throw new ForbiddenException("You can only pay for your own bookings.");
@@ -50,6 +53,9 @@ public class PaymentService {
         }
         if (booking.getStatus() == BookingStatus.CANCELLED) {
             throw new BadRequestException("Cancelled bookings cannot be paid.");
+        }
+        if (paymentRepository.findTopByBookingIdAndStatusOrderByCreatedAtDesc(booking.getId(), PaymentStatus.SUCCESS).isPresent()) {
+            throw new ConflictException("A successful payment already exists for this booking.");
         }
 
         String maskedReference = buildMaskedReference(request);
@@ -130,10 +136,6 @@ public class PaymentService {
             throw new BadRequestException("Cannot change deposit status for an unsuccessful payment.");
         }
         payment.setDepositStatus(depositStatus);
-        if (depositStatus == DepositStatus.RELEASED && payment.getRefundStatus() == RefundStatus.NONE) {
-            payment.setRefundStatus(RefundStatus.PROCESSED);
-            payment.setRefundAmount(payment.getDepositAmount());
-        }
         return PaymentResponse.from(paymentRepository.save(payment));
     }
 
