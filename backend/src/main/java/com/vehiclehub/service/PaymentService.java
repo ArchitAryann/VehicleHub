@@ -49,7 +49,7 @@ public class PaymentService {
             throw new ForbiddenException("You can only pay for your own bookings.");
         }
         if (booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.COMPLETED) {
-            throw new BadRequestException("This booking has already been paid and confirmed.");
+            throw new ConflictException("This booking has already been paid and confirmed.");
         }
         if (booking.getStatus() == BookingStatus.CANCELLED) {
             throw new BadRequestException("Cancelled bookings cannot be paid.");
