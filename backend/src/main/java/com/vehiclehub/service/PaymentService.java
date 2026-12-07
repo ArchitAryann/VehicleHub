@@ -27,15 +27,18 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final BookingRepository bookingRepository;
     private final InvoiceService invoiceService;
+    private final NotificationService notificationService;
 
     public PaymentService(
             PaymentRepository paymentRepository,
             BookingRepository bookingRepository,
-            InvoiceService invoiceService
+            InvoiceService invoiceService,
+            NotificationService notificationService
     ) {
         this.paymentRepository = paymentRepository;
         this.bookingRepository = bookingRepository;
         this.invoiceService = invoiceService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -86,6 +89,7 @@ public class PaymentService {
             bookingRepository.save(booking);
 
             invoiceService.createInvoiceForBooking(booking, savedPayment);
+            notificationService.sendPaymentResult(booking, savedPayment);
             return PaymentResponse.from(savedPayment);
         } else {
             payment.setTotalPaid(BigDecimal.ZERO);
@@ -98,6 +102,7 @@ public class PaymentService {
             );
             Payment savedPayment = paymentRepository.save(payment);
             // Booking remains PENDING_PAYMENT so customer can retry
+            notificationService.sendPaymentResult(booking, savedPayment);
             return PaymentResponse.from(savedPayment);
         }
     }

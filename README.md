@@ -20,6 +20,7 @@
 - **Payment & Deposit Tracking:** View all simulated transactions, release or forfeit held security deposits, and track refunds.
 - **Maintenance Scheduling:** Log scheduled/in-progress maintenance (automatically syncing vehicle availability status).
 - **Coupons, Reviews & Reports:** Create/toggle discount coupons, moderate customer reviews, and generate date-range revenue & profit reports with CSV export.
+- **Optional Email Notifications:** When SMTP environment variables are configured, VehicleHub sends registration, payment, cancellation/refund, and next-day pickup reminder emails. The application remains fully usable with email disabled.
 
 ---
 
@@ -69,7 +70,7 @@ VehicleHub/
    ```sql
    SOURCE database/schema.sql;
    ```
-3. *(Optional)* Seed sample SQL directly via `database/sample-data.sql`. When starting the Spring Boot backend on an empty database, `DataInitializer` automatically seeds initial users, hubs, 10 vehicles, coupons, and sample records using live `BCryptPasswordEncoder` hashes.
+3. *(Optional)* Seed sample SQL directly via `database/sample-data.sql`. The Java `DataInitializer` is disabled by default and must be explicitly enabled for a local development database with `SEED_DATA_ENABLED=true`. Do not enable it in production.
 
 ### Environment Variables
 Set your MySQL credentials via environment variables (never commit real passwords):
@@ -78,8 +79,17 @@ Set your MySQL credentials via environment variables (never commit real password
 $env:DB_URL = "jdbc:mysql://localhost:3306/vehiclehub?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
 $env:DB_USERNAME = "root"
 $env:DB_PASSWORD = "your_mysql_password"
-$env:JPA_DDL_AUTO = "update"    # defaults to "update"; set "validate" if schema.sql was run manually
+$env:JPA_DDL_AUTO = "validate"  # use "update" only for local development
+$env:SEED_DATA_ENABLED = "false"
+$env:SESSION_COOKIE_SECURE = "true"  # set false only for local HTTP development
+$env:MAIL_HOST = "smtp.example.com"    # leave empty to disable notifications
+$env:MAIL_PORT = "587"
+$env:MAIL_USERNAME = "your_smtp_username"
+$env:MAIL_PASSWORD = "your_smtp_password"
+$env:MAIL_FROM = "no-reply@example.com"
 ```
+
+SMTP settings are optional. If `MAIL_HOST` is empty, notification delivery is skipped safely. SMTP delivery errors are logged and do not roll back bookings, payments, or cancellations.
 
 ---
 
@@ -97,7 +107,10 @@ $env:JPA_DDL_AUTO = "update"    # defaults to "update"; set "validate" if schema
    ```
 3. Open `http://localhost:8080/index.html` in your browser.
 
-### Default Seeded Accounts (via `DataInitializer`)
+### Development-only Seeded Accounts (via `DataInitializer`)
+
+Set `$env:SEED_DATA_ENABLED = "true"` only on an isolated local database before using these sample accounts. They are not production credentials.
+
 - **Admin:** `admin@vehiclehub.com` / `Admin@123` (sign in at `/admin-login.html`)
 - **Customer 1:** `rohan@example.com` / `Customer@123` (sign in at `/login.html`)
 - **Customer 2:** `priya@example.com` / `Customer@123` (sign in at `/login.html`)

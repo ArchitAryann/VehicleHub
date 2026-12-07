@@ -4,6 +4,7 @@ import com.vehiclehub.model.*;
 import com.vehiclehub.model.enums.*;
 import com.vehiclehub.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -16,6 +17,7 @@ import java.util.List;
 
 @Component
 @Profile("!test")
+@ConditionalOnProperty(name = "vehiclehub.seed.enabled", havingValue = "true")
 public class DataInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;

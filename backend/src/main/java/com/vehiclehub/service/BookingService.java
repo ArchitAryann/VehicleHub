@@ -35,6 +35,7 @@ public class BookingService {
     private final InvoiceRepository invoiceRepository;
     private final ReviewRepository reviewRepository;
     private final CouponService couponService;
+    private final NotificationService notificationService;
 
     public BookingService(
             BookingRepository bookingRepository,
@@ -47,7 +48,8 @@ public class BookingService {
             PaymentRepository paymentRepository,
             InvoiceRepository invoiceRepository,
             ReviewRepository reviewRepository,
-            CouponService couponService
+            CouponService couponService,
+            NotificationService notificationService
     ) {
         this.bookingRepository = bookingRepository;
         this.vehicleRepository = vehicleRepository;
@@ -60,6 +62,7 @@ public class BookingService {
         this.invoiceRepository = invoiceRepository;
         this.reviewRepository = reviewRepository;
         this.couponService = couponService;
+        this.notificationService = notificationService;
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -235,7 +238,9 @@ public class BookingService {
                 reason != null && !reason.isBlank() ? reason.trim() : "Cancelled by " + (isAdmin ? "admin" : "customer")
         );
 
-        return toResponse(bookingRepository.save(booking));
+        Booking saved = bookingRepository.save(booking);
+        notificationService.sendCancellation(saved, totalRefund);
+        return toResponse(saved);
     }
 
     @Transactional

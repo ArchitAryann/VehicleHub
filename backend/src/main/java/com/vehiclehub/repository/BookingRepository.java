@@ -77,6 +77,17 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             @Param("fromDate") LocalDate fromDate
     );
 
+    @Query("""
+        SELECT b FROM Booking b
+        JOIN FETCH b.customer c
+        JOIN FETCH b.vehicle v
+        JOIN FETCH b.pickupLocation pl
+        WHERE b.status = com.vehiclehub.model.enums.BookingStatus.CONFIRMED
+          AND b.pickupDate = :pickupDate
+        ORDER BY b.id
+        """)
+    List<Booking> findConfirmedBookingsForPickupOn(@Param("pickupDate") LocalDate pickupDate);
+
     long countByStatus(BookingStatus status);
 
     @Query("""

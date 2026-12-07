@@ -34,17 +34,20 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final NotificationService notificationService;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            SecurityContextRepository securityContextRepository
+            SecurityContextRepository securityContextRepository,
+            NotificationService notificationService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -65,6 +68,7 @@ public class AuthService {
         user.setActive(true);
 
         User saved = userRepository.save(user);
+        notificationService.sendRegistration(saved);
         return AuthUserResponse.from(saved);
     }
 
