@@ -1,0 +1,385 @@
+package com.vehiclehub.config;
+
+import com.vehiclehub.model.*;
+import com.vehiclehub.model.enums.*;
+import com.vehiclehub.repository.*;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+@Component
+@Profile("!test")
+public class DataInitializer implements CommandLineRunner {
+
+    private final UserRepository userRepository;
+    private final LocationRepository locationRepository;
+    private final VehicleRepository vehicleRepository;
+    private final CouponRepository couponRepository;
+    private final BookingRepository bookingRepository;
+    private final BookingCouponRepository bookingCouponRepository;
+    private final PaymentRepository paymentRepository;
+    private final InvoiceRepository invoiceRepository;
+    private final MaintenanceRepository maintenanceRepository;
+    private final InspectionRepository inspectionRepository;
+    private final ReviewRepository reviewRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public DataInitializer(
+            UserRepository userRepository,
+            LocationRepository locationRepository,
+            VehicleRepository vehicleRepository,
+            CouponRepository couponRepository,
+            BookingRepository bookingRepository,
+            BookingCouponRepository bookingCouponRepository,
+            PaymentRepository paymentRepository,
+            InvoiceRepository invoiceRepository,
+            MaintenanceRepository maintenanceRepository,
+            InspectionRepository inspectionRepository,
+            ReviewRepository reviewRepository,
+            PasswordEncoder passwordEncoder
+    ) {
+        this.userRepository = userRepository;
+        this.locationRepository = locationRepository;
+        this.vehicleRepository = vehicleRepository;
+        this.couponRepository = couponRepository;
+        this.bookingRepository = bookingRepository;
+        this.bookingCouponRepository = bookingCouponRepository;
+        this.paymentRepository = paymentRepository;
+        this.invoiceRepository = invoiceRepository;
+        this.maintenanceRepository = maintenanceRepository;
+        this.inspectionRepository = inspectionRepository;
+        this.reviewRepository = reviewRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    @Transactional
+    public void run(String... args) {
+        if (userRepository.count() > 0 || locationRepository.count() > 0) {
+            return;
+        }
+
+        User admin = createUser("Arjun Mehta (Admin)", "admin@vehiclehub.com", "Admin@123",
+                "+91-98000-00001", "DL-ADM-2026001", "VehicleHub HQ, Bengaluru", Role.ADMIN);
+        User rohan = createUser("Rohan Sharma", "rohan@example.com", "Customer@123",
+                "+91-98111-22334", "KA01-20210045891", "14 Indiranagar 100ft Rd, Bengaluru", Role.CUSTOMER);
+        User priya = createUser("Priya Nair", "priya@example.com", "Customer@123",
+                "+91-98222-33445", "MH02-20220078123", "22 Pali Hill, Bandra, Mumbai", Role.CUSTOMER);
+
+        Location blrHub = createLocation("Downtown Central Hub", "Bengaluru", "42 MG Road, Ashok Nagar, Bengaluru 560001", "+91-80-4112-1001");
+        Location blrAir = createLocation("Kempegowda Airport Terminal", "Bengaluru", "Terminal 1 Arrivals, Devanahalli, Bengaluru 560300", "+91-80-4112-1002");
+        Location mumHub = createLocation("Bandra West Lounge", "Mumbai", "18 Linking Road, Bandra West, Mumbai 400050", "+91-22-2640-2001");
+        Location delHub = createLocation("Connaught Place Station", "New Delhi", "Block B, Inner Circle, Connaught Place, New Delhi 110001", "+91-11-2341-3001");
+
+        Vehicle bmw = createVehicle("BMW", "330i M Sport", "KA-01-VH-1001", VehicleCategory.CAR,
+                FuelType.PETROL, TransmissionType.AUTOMATIC, 5, "16.1 km/l",
+                "6500.00", "15000.00", blrHub,
+                "Executive sports sedan with twin-power turbo engine, leather cockpit, adaptive cruise control, and wireless CarPlay.",
+                "/assets/vehicles/car-sedan.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/car-sedan.svg", "/assets/vehicles/car-ev.svg"));
+
+        createVehicle("Toyota", "Fortuner Legender", "KA-01-VH-1002", VehicleCategory.CAR,
+                FuelType.DIESEL, TransmissionType.AUTOMATIC, 7, "14.2 km/l",
+                "5800.00", "12000.00", blrAir,
+                "Full-size 7-seater SUV ideal for highway touring and family trips with dual-zone climate control and 360 camera.",
+                "/assets/vehicles/car-suv.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/car-suv.svg"));
+
+        createVehicle("Hyundai", "Ioniq 5", "MH-02-VH-1003", VehicleCategory.CAR,
+                FuelType.ELECTRIC, TransmissionType.AUTOMATIC, 5, "631 km/charge",
+                "5200.00", "10000.00", mumHub,
+                "All-electric futuristic crossover featuring ultra-fast charging, panoramic vision roof, and serene cabin.",
+                "/assets/vehicles/car-ev.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/car-ev.svg"));
+
+        createVehicle("Honda", "City ZX Hybrid", "DL-01-VH-1004", VehicleCategory.CAR,
+                FuelType.HYBRID, TransmissionType.AUTOMATIC, 5, "27.1 km/l",
+                "3200.00", "6000.00", delHub,
+                "Refined e:HEV hybrid sedan delivering exceptional fuel efficiency and ADAS safety suite for city & intercity rides.",
+                "/assets/vehicles/car-sedan.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/car-sedan.svg"));
+
+        createVehicle("Royal Enfield", "Interceptor 650", "KA-01-VH-2001", VehicleCategory.BIKE,
+                FuelType.PETROL, TransmissionType.MANUAL, 2, "24.0 km/l",
+                "1800.00", "4000.00", blrHub,
+                "Classic parallel-twin roadster with smooth 6-speed gearbox, dual-channel ABS, and touring ergonomics.",
+                "/assets/vehicles/bike-cruiser.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/bike-cruiser.svg"));
+
+        createVehicle("Kawasaki", "Ninja 400", "MH-02-VH-2002", VehicleCategory.BIKE,
+                FuelType.PETROL, TransmissionType.MANUAL, 2, "26.5 km/l",
+                "2400.00", "5000.00", mumHub,
+                "Lightweight twin-cylinder sportbike engineered for crisp handling, responsive torque, and weekend canyon runs.",
+                "/assets/vehicles/bike-sport.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/bike-sport.svg"));
+
+        Vehicle ktm = createVehicle("KTM", "390 Adventure", "KA-01-VH-2003", VehicleCategory.BIKE,
+                FuelType.PETROL, TransmissionType.MANUAL, 2, "28.0 km/l",
+                "2100.00", "4500.00", blrAir,
+                "Long-travel suspension adventure tourer equipped with traction control, quickshifter, and TFT navigation.",
+                "/assets/vehicles/bike-cruiser.svg", VehicleStatus.MAINTENANCE,
+                List.of("/assets/vehicles/bike-cruiser.svg"));
+
+        Vehicle ather = createVehicle("Ather", "450X Pro", "KA-01-VH-3001", VehicleCategory.SCOOTER,
+                FuelType.ELECTRIC, TransmissionType.AUTOMATIC, 2, "150 km/charge",
+                "850.00", "2000.00", blrHub,
+                "Smart electric city scooter with touchscreen dashboard, Warp mode acceleration, and onboard navigation.",
+                "/assets/vehicles/scooter-ev.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/scooter-ev.svg"));
+
+        createVehicle("Vespa", "SXL 150", "MH-02-VH-3002", VehicleCategory.SCOOTER,
+                FuelType.PETROL, TransmissionType.AUTOMATIC, 2, "45.0 km/l",
+                "750.00", "1500.00", mumHub,
+                "Iconic Italian monocoque steel scooter offering agile urban commuting with ABS and under-seat storage.",
+                "/assets/vehicles/scooter-classic.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/scooter-classic.svg"));
+
+        createVehicle("Honda", "Activa 6G Smart", "DL-01-VH-3003", VehicleCategory.SCOOTER,
+                FuelType.PETROL, TransmissionType.AUTOMATIC, 2, "52.0 km/l",
+                "550.00", "1000.00", delHub,
+                "Reliable everyday urban scooter with silent start, keyless smart fob, and telescopic front suspension.",
+                "/assets/vehicles/scooter-classic.svg", VehicleStatus.AVAILABLE,
+                List.of("/assets/vehicles/scooter-classic.svg"));
+
+        Coupon welcome = createCoupon("WELCOME15", "15% off on your rental (up to 1500)", DiscountType.PERCENTAGE,
+                "15.00", "1500.00", "1500.00", LocalDate.now().minusMonths(1), LocalDate.now().plusYears(1), 500, 1);
+        createCoupon("DRIVE500", "Flat 500 off on bookings above 3000", DiscountType.FIXED,
+                "500.00", "3000.00", "500.00", LocalDate.now().minusMonths(1), LocalDate.now().plusYears(1), 250, 0);
+        createCoupon("WEEKEND20", "20% off weekend luxury rides (max 2500)", DiscountType.PERCENTAGE,
+                "20.00", "5000.00", "2500.00", LocalDate.now().minusMonths(1), LocalDate.now().plusYears(1), 100, 0);
+
+        // Historical completed booking
+        Booking b1 = new Booking();
+        b1.setBookingReference("VH-2026-1001");
+        b1.setCustomer(rohan);
+        b1.setVehicle(bmw);
+        b1.setPickupLocation(blrHub);
+        b1.setReturnLocation(blrHub);
+        b1.setPickupDate(LocalDate.now().minusDays(25));
+        b1.setReturnDate(LocalDate.now().minusDays(23));
+        b1.setTotalDays(3);
+        b1.setDailyRateSnapshot(new BigDecimal("6500.00"));
+        b1.setSecurityDepositSnapshot(new BigDecimal("15000.00"));
+        b1.setBaseAmount(new BigDecimal("19500.00"));
+        b1.setDiscountAmount(new BigDecimal("1500.00"));
+        b1.setTaxAmount(new BigDecimal("3240.00"));
+        b1.setFinalAmount(new BigDecimal("21240.00"));
+        b1.setStatus(BookingStatus.COMPLETED);
+        b1.setNotes("Weekend highway drive");
+        b1 = bookingRepository.save(b1);
+
+        BookingCoupon bc1 = new BookingCoupon();
+        bc1.setBooking(b1);
+        bc1.setCoupon(welcome);
+        bc1.setCouponCodeSnapshot("WELCOME15");
+        bc1.setDiscountApplied(new BigDecimal("1500.00"));
+        bookingCouponRepository.save(bc1);
+
+        Payment p1 = new Payment();
+        p1.setTransactionId("TXN-VH-20261110-001");
+        p1.setBooking(b1);
+        p1.setCustomer(rohan);
+        p1.setPaymentMethod(PaymentMethod.UPI);
+        p1.setPaymentReferenceMasked("UPI: rohan@okicici");
+        p1.setRentalAmount(new BigDecimal("21240.00"));
+        p1.setDepositAmount(new BigDecimal("15000.00"));
+        p1.setTotalPaid(new BigDecimal("36240.00"));
+        p1.setStatus(PaymentStatus.SUCCESS);
+        p1.setDepositStatus(DepositStatus.RELEASED);
+        p1.setRefundStatus(RefundStatus.NONE);
+        p1.setPaidAt(Instant.now().minusSeconds(86400L * 26));
+        p1 = paymentRepository.save(p1);
+
+        Invoice inv1 = new Invoice();
+        inv1.setInvoiceNumber("INV-2026-1001");
+        inv1.setBooking(b1);
+        inv1.setPayment(p1);
+        inv1.setSubtotal(new BigDecimal("19500.00"));
+        inv1.setDiscountAmount(new BigDecimal("1500.00"));
+        inv1.setTaxAmount(new BigDecimal("3240.00"));
+        inv1.setDepositAmount(new BigDecimal("15000.00"));
+        inv1.setTotalAmount(new BigDecimal("36240.00"));
+        inv1.setBillingName(rohan.getFullName());
+        inv1.setBillingEmail(rohan.getEmail());
+        inv1.setBillingAddress(rohan.getAddress());
+        invoiceRepository.save(inv1);
+
+        // Upcoming confirmed booking
+        Booking b2 = new Booking();
+        b2.setBookingReference("VH-2026-1002");
+        b2.setCustomer(priya);
+        b2.setVehicle(ather);
+        b2.setPickupLocation(blrHub);
+        b2.setReturnLocation(blrAir);
+        b2.setPickupDate(LocalDate.now().plusDays(10));
+        b2.setReturnDate(LocalDate.now().plusDays(12));
+        b2.setTotalDays(3);
+        b2.setDailyRateSnapshot(new BigDecimal("850.00"));
+        b2.setSecurityDepositSnapshot(new BigDecimal("2000.00"));
+        b2.setBaseAmount(new BigDecimal("2550.00"));
+        b2.setDiscountAmount(BigDecimal.ZERO);
+        b2.setTaxAmount(new BigDecimal("459.00"));
+        b2.setFinalAmount(new BigDecimal("3009.00"));
+        b2.setStatus(BookingStatus.CONFIRMED);
+        b2.setNotes("City commute & airport drop");
+        b2 = bookingRepository.save(b2);
+
+        Payment p2 = new Payment();
+        p2.setTransactionId("TXN-VH-20261205-002");
+        p2.setBooking(b2);
+        p2.setCustomer(priya);
+        p2.setPaymentMethod(PaymentMethod.CARD);
+        p2.setPaymentReferenceMasked("CARD: **** 4242");
+        p2.setRentalAmount(new BigDecimal("3009.00"));
+        p2.setDepositAmount(new BigDecimal("2000.00"));
+        p2.setTotalPaid(new BigDecimal("5009.00"));
+        p2.setStatus(PaymentStatus.SUCCESS);
+        p2.setDepositStatus(DepositStatus.HELD);
+        p2.setRefundStatus(RefundStatus.NONE);
+        p2.setPaidAt(Instant.now().minusSeconds(86400L * 2));
+        p2 = paymentRepository.save(p2);
+
+        Invoice inv2 = new Invoice();
+        inv2.setInvoiceNumber("INV-2026-1002");
+        inv2.setBooking(b2);
+        inv2.setPayment(p2);
+        inv2.setSubtotal(new BigDecimal("2550.00"));
+        inv2.setDiscountAmount(BigDecimal.ZERO);
+        inv2.setTaxAmount(new BigDecimal("459.00"));
+        inv2.setDepositAmount(new BigDecimal("2000.00"));
+        inv2.setTotalAmount(new BigDecimal("5009.00"));
+        inv2.setBillingName(priya.getFullName());
+        inv2.setBillingEmail(priya.getEmail());
+        inv2.setBillingAddress(priya.getAddress());
+        invoiceRepository.save(inv2);
+
+        // Maintenance record
+        Maintenance m1 = new Maintenance();
+        m1.setVehicle(ktm);
+        m1.setMaintenanceType("Periodic 10,000 km Service");
+        m1.setDescription("Chain sprocket replacement, brake pad check, engine oil and fork seal inspection.");
+        m1.setServiceCenter("KTM Pro Service Bengaluru");
+        m1.setCost(new BigDecimal("6450.00"));
+        m1.setStartDate(LocalDate.now().minusDays(1));
+        m1.setEndDate(LocalDate.now().plusDays(5));
+        m1.setStatus(MaintenanceStatus.IN_PROGRESS);
+        m1.setCreatedBy(admin);
+        maintenanceRepository.save(m1);
+
+        // Inspections for completed booking b1
+        Inspection inspPickup = new Inspection();
+        inspPickup.setBooking(b1);
+        inspPickup.setVehicle(bmw);
+        inspPickup.setInspector(admin);
+        inspPickup.setInspectionType(InspectionType.PICKUP);
+        inspPickup.setFuelLevel("100% Full");
+        inspPickup.setOdometerReading(14210);
+        inspPickup.setExteriorCondition("Clean, zero scratches");
+        inspPickup.setInteriorCondition("Spotless leather cabin");
+        inspPickup.setDamageNotes("No pre-existing damage");
+        inspPickup.setExtraCharges(BigDecimal.ZERO);
+        inspectionRepository.save(inspPickup);
+
+        Inspection inspReturn = new Inspection();
+        inspReturn.setBooking(b1);
+        inspReturn.setVehicle(bmw);
+        inspReturn.setInspector(admin);
+        inspReturn.setInspectionType(InspectionType.RETURN);
+        inspReturn.setFuelLevel("100% Full");
+        inspReturn.setOdometerReading(14580);
+        inspReturn.setExteriorCondition("Clean, intact alloys");
+        inspReturn.setInteriorCondition("Clean interior");
+        inspReturn.setDamageNotes("Returned in excellent condition");
+        inspReturn.setExtraCharges(BigDecimal.ZERO);
+        inspectionRepository.save(inspReturn);
+
+        // Review for completed booking b1
+        Review r1 = new Review();
+        r1.setBooking(b1);
+        r1.setCustomer(rohan);
+        r1.setVehicle(bmw);
+        r1.setRating(5);
+        r1.setTitle("Effortless highway cruiser");
+        r1.setComment("The BMW 330i was spotless at pickup and handled wonderfully on the expressway. Invoice and deposit release were seamless.");
+        reviewRepository.save(r1);
+    }
+
+    private User createUser(String name, String email, String rawPass, String phone, String license, String address, Role role) {
+        User u = new User();
+        u.setFullName(name);
+        u.setEmail(email);
+        u.setPasswordHash(passwordEncoder.encode(rawPass));
+        u.setPhone(phone);
+        u.setDriverLicenseNumber(license);
+        u.setAddress(address);
+        u.setRole(role);
+        u.setActive(true);
+        return userRepository.save(u);
+    }
+
+    private Location createLocation(String name, String city, String address, String phone) {
+        Location l = new Location();
+        l.setName(name);
+        l.setCity(city);
+        l.setAddress(address);
+        l.setPhone(phone);
+        l.setActive(true);
+        return locationRepository.save(l);
+    }
+
+    private Vehicle createVehicle(String brand, String model, String regNo, VehicleCategory category,
+                                  FuelType fuelType, TransmissionType transmission, int seats, String mileage,
+                                  String pricePerDay, String deposit, Location location, String description,
+                                  String primaryImage, VehicleStatus status, List<String> imageUrls) {
+        Vehicle v = new Vehicle();
+        v.setBrand(brand);
+        v.setModel(model);
+        v.setRegistrationNumber(regNo);
+        v.setCategory(category);
+        v.setFuelType(fuelType);
+        v.setTransmission(transmission);
+        v.setSeatingCapacity(seats);
+        v.setMileage(mileage);
+        v.setPricePerDay(new BigDecimal(pricePerDay));
+        v.setSecurityDeposit(new BigDecimal(deposit));
+        v.setLocation(location);
+        v.setDescription(description);
+        v.setPrimaryImageUrl(primaryImage);
+        v.setStatus(status);
+        for (int i = 0; i < imageUrls.size(); i++) {
+            VehicleImage img = new VehicleImage();
+            img.setVehicle(v);
+            img.setImageUrl(imageUrls.get(i));
+            img.setCaption(i == 0 ? "Primary View" : "Gallery View " + (i + 1));
+            img.setPrimary(i == 0);
+            img.setSortOrder(i + 1);
+            v.getImages().add(img);
+        }
+        return vehicleRepository.save(v);
+    }
+
+    private Coupon createCoupon(String code, String description, DiscountType type, String value,
+                                String minBooking, String maxDiscount, LocalDate from, LocalDate until,
+                                int usageLimit, int usedCount) {
+        Coupon c = new Coupon();
+        c.setCode(code);
+        c.setDescription(description);
+        c.setDiscountType(type);
+        c.setDiscountValue(new BigDecimal(value));
+        c.setMinBookingAmount(new BigDecimal(minBooking));
+        c.setMaxDiscountAmount(new BigDecimal(maxDiscount));
+        c.setValidFrom(from);
+        c.setValidUntil(until);
+        c.setUsageLimit(usageLimit);
+        c.setUsedCount(usedCount);
+        c.setActive(true);
+        return couponRepository.save(c);
+    }
+}

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Console | VehicleHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body>
+    <div id="vh-navbar-root"></div>
+
+    <div class="vh-admin-shell">
+        <aside class="vh-admin-sidebar">
+            <div class="small text-uppercase text-white-50 fw-bold px-2 mb-2 d-none d-lg-block">Admin Menu</div>
+            <button class="vh-admin-nav-btn active" data-section="overview"><i class="bi bi-speedometer2"></i> Overview</button>
+            <button class="vh-admin-nav-btn" data-section="vehicles"><i class="bi bi-car-front"></i> Vehicles</button>
+            <button class="vh-admin-nav-btn" data-section="bookings"><i class="bi bi-calendar-check"></i> Bookings &amp; Inspections</button>
+            <button class="vh-admin-nav-btn" data-section="customers"><i class="bi bi-people"></i> Customers</button>
+            <button class="vh-admin-nav-btn" data-section="payments"><i class="bi bi-credit-card"></i> Payments</button>
+            <button class="vh-admin-nav-btn" data-section="maintenance"><i class="bi bi-wrench-adjustable"></i> Maintenance</button>
+            <button class="vh-admin-nav-btn" data-section="coupons"><i class="bi bi-ticket-perforated"></i> Coupons</button>
+            <button class="vh-admin-nav-btn" data-section="reviews"><i class="bi bi-star"></i> Reviews</button>
+            <button class="vh-admin-nav-btn" data-section="reports"><i class="bi bi-bar-chart-line"></i> Reports</button>
+        </aside>
+
+        <main class="vh-admin-main">
+            <!-- Overview Section -->
+            <section id="sec-overview" class="admin-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-0">Operations Overview</h3>
+                        <p class="text-muted small mb-0">Live fleet, booking, and revenue telemetry from MySQL.</p>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm" onclick="loadDashboardOverview()"><i class="bi bi-arrow-clockwise me-1"></i> Refresh</button>
+                </div>
+                <div class="row g-3 mb-4" id="admin-kpis"></div>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="vh-card p-3 h-100">
+                            <h6 class="fw-bold mb-3">Monthly Rental Revenue (INR)</h6>
+                            <canvas id="chart-monthly-revenue" height="180"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="vh-card p-3 h-100">
+                            <h6 class="fw-bold mb-3">Booking Trends</h6>
+                            <canvas id="chart-booking-trends" height="180"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="vh-card p-3 h-100">
+                            <h6 class="fw-bold mb-3">Most Rented Vehicles</h6>
+                            <canvas id="chart-top-vehicles" height="180"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="vh-card p-3 h-100">
+                            <h6 class="fw-bold mb-3">Vehicle Category Distribution</h6>
+                            <canvas id="chart-categories" height="180"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Vehicles Section -->
+            <section id="sec-vehicles" class="admin-section d-none">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="fw-bold mb-0">Vehicle Fleet Management</h3>
+                    <button class="btn btn-vh-primary" onclick="openVehicleModal()"><i class="bi bi-plus-lg me-1"></i> Add Vehicle</button>
+                </div>
+                <div class="vh-card p-3">
+                    <div class="table-responsive">
+                        <table class="table vh-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle</th>
+                                    <th>Reg #</th>
+                                    <th>Category</th>
+                                    <th>Hub</th>
+                                    <th>Rate / Deposit</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-vehicles-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bookings Section -->
+            <section id="sec-bookings" class="admin-section d-none">
+                <h3 class="fw-bold mb-3">Bookings &amp; Inspections</h3>
+                <div class="vh-card p-3">
+                    <div class="table-responsive">
+                        <table class="table vh-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Dates</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-bookings-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customers Section -->
+            <section id="sec-customers" class="admin-section d-none">
+                <h3 class="fw-bold mb-3">Customer Directory</h3>
+                <div class="vh-card p-3">
+                    <div class="table-responsive">
+                        <table class="table vh-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>License #</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-customers-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payments Section -->
+            <section id="sec-payments" class="admin-section d-none">
+                <h3 class="fw-bold mb-3">Payment Transactions</h3>
+                <div class="vh-card p-3">
+                    <div class="table-responsive">
+                        <table class="table vh-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Txn ID</th>
+                                    <th>Booking / Customer</th>
+                                    <th>Method</th>
+                                    <th>Rental</th>
+                                    <th>Deposit</th>
+                                    <th>Status</th>
+                                    <th>Deposit State</th>
+                                    <th class="text-end">Deposit Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-payments-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Maintenance Section -->
+            <section id="sec-maintenance" class="admin-section d-none">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="fw-bold mb-0">Vehicle Maintenance</h3>
+                    <button class="btn btn-vh-primary" onclick="openMaintenanceModal()"><i class="bi bi-plus-lg me-1"></i> Log Maintenance</button>
+                </div>
+                <div class="vh-card p-3">
+                    <div class="table-responsive">
+                        <table class="table vh-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle</th>
+                                    <th>Type</th>
+                                    <th>Service Center</th>
+                                    <th>Dates</th>
+                                    <th>Cost</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Update Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-maintenance-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Coupons Section -->
+            <section id="sec-coupons" class="admin-section d-none">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="fw-bold mb-0">Discount Coupons</h3>
+                    <button class="btn btn-vh-primary" onclick="openCouponModal()"><i class="bi bi-plus-lg me-1"></i> Create Coupon</button>
+                </div>
+                <div class="vh-card p-3">
+                    <div class="table-responsive">
+                        <table class="table vh-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Description</th>
+                                    <th>Discount</th>
+                                    <th>Valid Window</th>
+                                    <th>Usage</th>
+                                    <th>Active</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-coupons-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reviews Section -->
+            <section id="sec-reviews" class="admin-section d-none">
+                <h3 class="fw-bold mb-3">Customer Reviews</h3>
+                <div class="vh-card p-3">
+                    <div class="table-responsive">
+                        <table class="table vh-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle</th>
+                                    <th>Customer</th>
+                                    <th>Rating</th>
+                                    <th>Review</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-reviews-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="sec-reports" class="admin-section d-none">
+                <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+                    <div>
+                        <h3 class="fw-bold mb-1">Revenue &amp; Booking Reports</h3>
+                        <p class="text-muted small mb-0">Analyze gross rentals, discounts, GST, refunds, and maintenance expenses.</p>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-end gap-2">
+                        <div>
+                            <label class="form-label small mb-0">From</label>
+                            <input type="date" id="report-from" class="form-control form-control-sm" />
+                        </div>
+                        <div>
+                            <label class="form-label small mb-0">To</label>
+                            <input type="date" id="report-to" class="form-control form-control-sm" />
+                        </div>
+                        <button class="btn btn-vh-primary btn-sm" onclick="loadRevenueReport()">Generate</button>
+                        <button class="btn btn-outline-success btn-sm" onclick="downloadReportCsv()"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV</button>
+                    </div>
+                </div>
+                <div class="row g-3 mb-4" id="report-kpis"></div>
+                <div class="vh-card p-3">
+                    <div class="table-responsive">
+                        <table class="table vh-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Booking Ref</th>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Dates</th>
+                                    <th>Status</th>
+                                    <th>Base</th>
+                                    <th>Discount</th>
+                                    <th>Tax</th>
+                                    <th>Final</th>
+                                    <th>Refund</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-rows-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Vehicle Modal -->
+    <div class="modal fade" id="vehicleModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="vehicle-modal-title">Add Vehicle</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="vehicle-form">
+            <div class="modal-body row g-3">
+              <input type="hidden" id="veh-id" />
+              <div class="col-md-4"><label class="form-label small fw-semibold">Brand *</label><input type="text" id="veh-brand" class="form-control" required /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Model *</label><input type="text" id="veh-model" class="form-control" required /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Reg Number *</label><input type="text" id="veh-reg" class="form-control text-uppercase" required /></div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Category *</label>
+                <select id="veh-category" class="form-select" required>
+                  <option value="CAR">CAR</option>
+                  <option value="BIKE">BIKE</option>
+                  <option value="SCOOTER">SCOOTER</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Fuel Type *</label>
+                <select id="veh-fuel" class="form-select" required>
+                  <option value="PETROL">PETROL</option>
+                  <option value="DIESEL">DIESEL</option>
+                  <option value="ELECTRIC">ELECTRIC</option>
+                  <option value="HYBRID">HYBRID</option>
+                  <option value="CNG">CNG</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Transmission *</label>
+                <select id="veh-trans" class="form-select" required>
+                  <option value="AUTOMATIC">AUTOMATIC</option>
+                  <option value="MANUAL">MANUAL</option>
+                </select>
+              </div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Seats *</label><input type="number" id="veh-seats" class="form-control" min="1" max="20" value="5" required /></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Mileage *</label><input type="text" id="veh-mileage" class="form-control" placeholder="18 km/l" required /></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Price/Day *</label><input type="number" step="0.01" id="veh-price" class="form-control" required /></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Deposit *</label><input type="number" step="0.01" id="veh-deposit" class="form-control" required /></div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Location *</label>
+                <select id="veh-location" class="form-select" required></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Primary Image URL</label>
+                <input type="text" id="veh-image" class="form-control" placeholder="/assets/vehicles/car-sedan.svg" />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Description</label>
+                <textarea id="veh-desc" class="form-control" rows="2"></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-vh-primary">Save Vehicle</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Maintenance Modal -->
+    <div class="modal fade" id="maintenanceModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Schedule / Log Maintenance</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="maintenance-form">
+            <div class="modal-body vstack gap-3">
+              <div><label class="form-label small fw-semibold">Vehicle *</label><select id="maint-vehicle" class="form-select" required></select></div>
+              <div><label class="form-label small fw-semibold">Maintenance Type *</label><input type="text" id="maint-type" class="form-control" placeholder="Engine & Brake Service" required /></div>
+              <div><label class="form-label small fw-semibold">Service Center *</label><input type="text" id="maint-center" class="form-control" required /></div>
+              <div class="row g-2">
+                <div class="col-6"><label class="form-label small fw-semibold">Start Date *</label><input type="date" id="maint-start" class="form-control" required /></div>
+                <div class="col-6"><label class="form-label small fw-semibold">End Date *</label><input type="date" id="maint-end" class="form-control" required /></div>
+              </div>
+              <div class="row g-2">
+                <div class="col-6"><label class="form-label small fw-semibold">Estimated Cost *</label><input type="number" step="0.01" id="maint-cost" class="form-control" value="2500" required /></div>
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Initial Status *</label>
+                  <select id="maint-status" class="form-select">
+                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                    <option value="SCHEDULED">SCHEDULED</option>
+                  </select>
+                </div>
+              </div>
+              <div><label class="form-label small fw-semibold">Description *</label><textarea id="maint-desc" class="form-control" rows="2" required></textarea></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-vh-primary">Save Record</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coupon Modal -->
+    <div class="modal fade" id="couponModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Create Discount Coupon</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="coupon-form">
+            <div class="modal-body row g-3">
+              <div class="col-md-6"><label class="form-label small fw-semibold">Code *</label><input type="text" id="coup-code" class="form-control text-uppercase" required /></div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Type *</label>
+                <select id="coup-type" class="form-select">
+                  <option value="PERCENTAGE">PERCENTAGE</option>
+                  <option value="FIXED">FIXED</option>
+                </select>
+              </div>
+              <div class="col-12"><label class="form-label small fw-semibold">Description *</label><input type="text" id="coup-desc" class="form-control" required /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Value *</label><input type="number" step="0.01" id="coup-val" class="form-control" required /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Min Booking</label><input type="number" step="0.01" id="coup-min" class="form-control" value="0" /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Max Discount</label><input type="number" step="0.01" id="coup-max" class="form-control" value="2000" /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Valid From *</label><input type="date" id="coup-from" class="form-control" required /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Valid Until *</label><input type="date" id="coup-until" class="form-control" required /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Usage Limit</label><input type="number" id="coup-limit" class="form-control" value="100" /></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-vh-primary">Create Coupon</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inspection Modal -->
+    <div class="modal fade" id="adminInspectModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Record Vehicle Inspection</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="inspection-form">
+            <div class="modal-body row g-3">
+              <input type="hidden" id="insp-booking-id" />
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Inspection Type *</label>
+                <select id="insp-type" class="form-select">
+                  <option value="PICKUP">PICKUP</option>
+                  <option value="RETURN">RETURN</option>
+                </select>
+              </div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Fuel Level *</label><input type="text" id="insp-fuel" class="form-control" value="100% Full" required /></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Odometer (km) *</label><input type="number" id="insp-odo" class="form-control" value="12000" required /></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Extra Charges</label><input type="number" step="0.01" id="insp-extra" class="form-control" value="0" /></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Exterior Condition *</label><input type="text" id="insp-ext" class="form-control" value="Clean, no dents" required /></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Interior Condition *</label><input type="text" id="insp-int" class="form-control" value="Clean, odor-free" required /></div>
+              <div class="col-12"><label class="form-label small fw-semibold">Damage Notes</label><textarea id="insp-notes" class="form-control" rows="2"></textarea></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-vh-primary">Save Inspection</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/nav.js"></script>
+    <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>

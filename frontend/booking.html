@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Vehicle | VehicleHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body>
+    <div id="vh-navbar-root"></div>
+
+    <main class="py-4">
+        <div class="container">
+            <h2 class="fw-bold mb-1">Complete Your Reservation</h2>
+            <p class="text-muted mb-4">Select dates, pickup/return locations, and optionally apply a discount coupon.</p>
+
+            <div id="booking-alert" class="alert d-none"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="vh-card p-4">
+                        <form id="booking-form" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Selected Vehicle</label>
+                                <select id="vehicle-select" class="form-select" required></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Pickup Date *</label>
+                                <input type="date" id="pickup-date" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Return Date *</label>
+                                <input type="date" id="return-date" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Pickup Location *</label>
+                                <select id="pickup-location" class="form-select" required></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Return Location *</label>
+                                <select id="return-location" class="form-select" required></select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Discount Coupon (Optional)</label>
+                                <div class="input-group">
+                                    <input type="text" id="coupon-code" class="form-control text-uppercase" placeholder="e.g. WELCOME15" />
+                                    <button type="button" id="apply-coupon-btn" class="btn btn-outline-primary">Apply Coupon</button>
+                                </div>
+                                <div id="coupon-feedback" class="small mt-1"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Trip Notes (Optional)</label>
+                                <textarea id="booking-notes" class="form-control" rows="2" placeholder="Special pickup instructions or trip notes..."></textarea>
+                            </div>
+                            <div class="col-12 pt-2">
+                                <button type="submit" id="confirm-booking-btn" class="btn btn-vh-primary w-100 py-2 fs-6">
+                                    Confirm Booking &amp; Proceed to Payment <i class="bi bi-arrow-right ms-1"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Summary Card -->
+                <div class="col-lg-5">
+                    <div class="vh-card p-4 sticky-top" style="top: 84px;">
+                        <h5 class="fw-bold mb-3">Booking Summary</h5>
+                        <div id="vehicle-preview" class="d-flex gap-3 align-items-center pb-3 mb-3 border-bottom">
+                            <div class="text-muted small">Loading vehicle...</div>
+                        </div>
+                        <div id="availability-banner" class="mb-3"></div>
+                        <div class="vstack gap-2 small">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Rental Duration</span>
+                                <strong id="sum-days">-</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Daily Rate</span>
+                                <strong id="sum-rate">-</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Base Rental Charges</span>
+                                <strong id="sum-base">-</strong>
+                            </div>
+                            <div class="d-flex justify-content-between text-success">
+                                <span>Coupon Discount</span>
+                                <strong id="sum-discount">- ₹0.00</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Taxes (18% GST)</span>
+                                <strong id="sum-tax">-</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Refundable Security Deposit</span>
+                                <strong id="sum-deposit">-</strong>
+                            </div>
+                            <hr class="my-2" />
+                            <div class="d-flex justify-content-between fs-5 fw-bold text-dark">
+                                <span>Total Payable Now</span>
+                                <span id="sum-total">-</span>
+                            </div>
+                        </div>
+                        <div class="alert alert-light border small mt-3 mb-0">
+                            <i class="bi bi-info-circle text-primary me-1"></i>
+                            <strong>Cancellation Policy:</strong> 100% rental refund if cancelled 2+ days before pickup; 80% rental refund within 48 hours of pickup. Security deposit is always fully refunded on cancellation.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="vh-footer-root"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/nav.js"></script>
+    <script src="/js/booking.js"></script>
+</body>
+</html>

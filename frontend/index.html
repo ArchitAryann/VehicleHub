@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VehicleHub | Premium Vehicle Rental Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body>
+    <div id="vh-navbar-root"></div>
+
+    <main>
+        <!-- Hero -->
+        <section class="vh-hero">
+            <div class="container position-relative" style="z-index: 2;">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-6">
+                        <span class="vh-hero-badge mb-3"><i class="bi bi-shield-check"></i> Verified Fleet &bull; Instant Booking</span>
+                        <h1 class="display-5 fw-bold mb-3">Drive Smarter Across Cars, Bikes &amp; Scooters</h1>
+                        <p class="lead text-white-50 mb-4">
+                            Real-time availability, transparent pricing with GST invoices, refundable security deposits, and seamless city-to-airport pickups.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="/vehicles.html" class="btn btn-vh-primary btn-lg px-4">Explore Fleet <i class="bi bi-arrow-right ms-1"></i></a>
+                            <a href="/register.html" class="btn btn-outline-light btn-lg px-4">Create Account</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="vh-search-panel">
+                            <h5 class="fw-bold mb-3 text-dark">Find Available Vehicles</h5>
+                            <form id="hero-search-form" class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-muted">Category</label>
+                                    <select id="hero-category" class="form-select">
+                                        <option value="">All Categories</option>
+                                        <option value="CAR">Cars</option>
+                                        <option value="BIKE">Bikes</option>
+                                        <option value="SCOOTER">Scooters</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-muted">Pickup Hub</label>
+                                    <select id="hero-location" class="form-select">
+                                        <option value="">All Locations</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-muted">Pickup Date</label>
+                                    <input type="date" id="hero-pickup" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-muted">Return Date</label>
+                                    <input type="date" id="hero-return" class="form-control" />
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-vh-primary w-100 py-2">
+                                        <i class="bi bi-search me-1"></i> Search Available Vehicles
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories -->
+        <section class="py-5">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-end mb-4">
+                    <div>
+                        <span class="text-primary fw-bold small text-uppercase">Fleet Categories</span>
+                        <h2 class="fw-bold mb-0">Built for Every Journey</h2>
+                    </div>
+                    <a href="/vehicles.html" class="btn btn-outline-primary btn-sm">View Full Catalog</a>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <a href="/vehicles.html?category=CAR" class="text-decoration-none">
+                            <div class="vh-card vh-card-hover p-4 h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fs-2 text-primary"><i class="bi bi-car-front-fill"></i></span>
+                                    <span class="vh-badge vh-badge-available">Sedans &amp; SUVs</span>
+                                </div>
+                                <h5 class="fw-bold text-dark">Cars</h5>
+                                <p class="text-muted small mb-0">Executive sedans, 7-seater SUVs, hybrids, and long-range EVs for business &amp; family travel.</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/vehicles.html?category=BIKE" class="text-decoration-none">
+                            <div class="vh-card vh-card-hover p-4 h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fs-2 text-primary"><i class="bi bi-bicycle"></i></span>
+                                    <span class="vh-badge vh-badge-maintenance">Cruisers &amp; Sport</span>
+                                </div>
+                                <h5 class="fw-bold text-dark">Bikes</h5>
+                                <p class="text-muted small mb-0">Parallel-twin roadsters, adventure tourers, and sport motorcycles inspected before every ride.</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/vehicles.html?category=SCOOTER" class="text-decoration-none">
+                            <div class="vh-card vh-card-hover p-4 h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fs-2 text-primary"><i class="bi bi-ev-front"></i></span>
+                                    <span class="vh-badge vh-badge-pending">Smart Urban</span>
+                                </div>
+                                <h5 class="fw-bold text-dark">Scooters</h5>
+                                <p class="text-muted small mb-0">Agile petrol and smart electric scooters crafted for effortless daily city commuting.</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Fleet -->
+        <section class="py-4">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-end mb-4">
+                    <div>
+                        <span class="text-primary fw-bold small text-uppercase">Live Inventory</span>
+                        <h2 class="fw-bold mb-0">Featured Vehicles</h2>
+                    </div>
+                    <a href="/vehicles.html" class="text-decoration-none fw-semibold">See all vehicles <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div id="featured-fleet-grid" class="row g-4">
+                    <div class="col-12 text-center py-5 text-muted">Loading live fleet from database...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Promotions -->
+        <section class="py-5">
+            <div class="container">
+                <div class="vh-card p-4 p-md-5" style="background: linear-gradient(120deg, #0B1F3A 0%, #163766 100%); color: #fff;">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-5">
+                            <span class="badge bg-info text-dark mb-2">ACTIVE PROMO CODES</span>
+                            <h3 class="fw-bold mb-2">Save More on Your Next Ride</h3>
+                            <p class="text-white-50 mb-0">Apply verified coupon codes directly during checkout before simulated payment.</p>
+                        </div>
+                        <div class="col-lg-7">
+                            <div id="active-coupons-list" class="row g-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="vh-footer-root"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/nav.js"></script>
+    <script src="/js/home.js"></script>
+</body>
+</html>
