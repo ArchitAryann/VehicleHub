@@ -65,6 +65,7 @@ public class DataInitializer implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         if (userRepository.count() > 0 || locationRepository.count() > 0) {
+            ensureDemoUsers();
             return;
         }
 
@@ -74,6 +75,18 @@ public class DataInitializer implements CommandLineRunner {
                 "+91-98111-22334", "KA01-20210045891", "14 Indiranagar 100ft Rd, Bengaluru", Role.CUSTOMER);
         User priya = createUser("Priya Nair", "priya@example.com", "Customer@123",
                 "+91-98222-33445", "MH02-20220078123", "22 Pali Hill, Bandra, Mumbai", Role.CUSTOMER);
+        User neha = createUser("Neha Kapoor", "neha@example.com", "Customer@123",
+                "+91-98333-44556", "DL04-20230091234", "8 Koramangala 5th Block, Bengaluru", Role.CUSTOMER);
+        User ananya = createUser("Ananya Iyer", "ananya@example.com", "Customer@123",
+                "+91-98444-55667", "TN09-20240123456", "16 Adyar Main Road, Chennai", Role.CUSTOMER);
+        User vikram = createUser("Vikram Singh", "vikram@example.com", "Customer@123",
+                "+91-98555-66778", "RJ14-20221234567", "41 C Scheme, Jaipur", Role.CUSTOMER);
+        User kavya = createUser("Kavya Rao", "kavya@example.com", "Customer@123",
+                "+91-98666-77889", "TS08-20239876543", "12 Jubilee Hills, Hyderabad", Role.CUSTOMER);
+        User rohit = createUser("Rohit Deshmukh", "rohit@example.com", "Customer@123",
+                "+91-98777-88990", "MH12-20234567890", "19 Kalyani Nagar, Pune", Role.CUSTOMER);
+        User simran = createUser("Simran Kaur", "simran@example.com", "Customer@123",
+                "+91-98888-99001", "PB10-20235678901", "7 Sector 17, Chandigarh", Role.CUSTOMER);
 
         Location blrHub = createLocation("Downtown Central Hub", "Bengaluru", "42 MG Road, Ashok Nagar, Bengaluru 560001", "+91-80-4112-1001");
         Location blrAir = createLocation("Kempegowda Airport Terminal", "Bengaluru", "Terminal 1 Arrivals, Devanahalli, Bengaluru 560300", "+91-80-4112-1002");
@@ -297,6 +310,43 @@ public class DataInitializer implements CommandLineRunner {
         inv2.setBillingAddress(priya.getAddress());
         invoiceRepository.save(inv2);
 
+        // Additional demonstration bookings covering every lifecycle state.
+        Booking b3 = createDemoBooking("VH-2026-1003", rohan, vehicle("KA-01-VH-1002"), blrAir, blrHub,
+                LocalDate.now().minusDays(42), LocalDate.now().minusDays(40), BookingStatus.COMPLETED,
+                PaymentStatus.SUCCESS, PaymentMethod.CARD, "CARD: **** 1881", "Family weekend getaway");
+        Booking b4 = createDemoBooking("VH-2026-1004", priya, vehicle("MH-02-VH-1003"), mumHub, mumHub,
+                LocalDate.now().plusDays(18), LocalDate.now().plusDays(20), BookingStatus.CONFIRMED,
+                PaymentStatus.SUCCESS, PaymentMethod.UPI, "UPI: priya@okaxis", "Mumbai coastal drive");
+        createDemoBooking("VH-2026-1005", neha, vehicle("DL-01-VH-1004"), delHub, delHub,
+                LocalDate.now().plusDays(6), LocalDate.now().plusDays(8), BookingStatus.PENDING_PAYMENT,
+                PaymentStatus.PENDING, PaymentMethod.NET_BANKING, "NET_BANKING: HDFC Bank", "Office travel");
+        Booking b6 = createDemoBooking("VH-2026-1006", ananya, vehicle("KA-01-VH-2001"), blrHub, blrHub,
+                LocalDate.now().minusDays(14), LocalDate.now().minusDays(12), BookingStatus.CANCELLED,
+                PaymentStatus.REFUNDED, PaymentMethod.UPI, "UPI: ananya@ybl", "Plans changed");
+        Booking b7 = createDemoBooking("VH-2026-1007", vikram, vehicle("MH-02-VH-2002"), mumHub, mumHub,
+                LocalDate.now().minusDays(65), LocalDate.now().minusDays(63), BookingStatus.COMPLETED,
+                PaymentStatus.SUCCESS, PaymentMethod.CARD, "CARD: **** 7722", "Weekend ride");
+        createDemoBooking("VH-2026-1008", kavya, vehicle("MH-02-VH-3002"), mumHub, mumHub,
+                LocalDate.now().plusDays(15), LocalDate.now().plusDays(17), BookingStatus.CONFIRMED,
+                PaymentStatus.SUCCESS, PaymentMethod.UPI, "UPI: kavya@okicici", "City errands");
+        createDemoBooking("VH-2026-1009", rohit, vehicle("DL-01-VH-3003"), delHub, delHub,
+                LocalDate.now().plusDays(32), LocalDate.now().plusDays(35), BookingStatus.PENDING_PAYMENT,
+                PaymentStatus.FAILED, PaymentMethod.CARD, "CARD: **** 6060", "Awaiting payment retry");
+        Booking b10 = createDemoBooking("VH-2026-1010", simran, vehicle("KA-01-VH-1005"), blrHub, blrAir,
+                LocalDate.now().minusDays(22), LocalDate.now().minusDays(20), BookingStatus.COMPLETED,
+                PaymentStatus.SUCCESS, PaymentMethod.NET_BANKING, "NET_BANKING: ICICI Bank", "Airport transfer");
+        Booking b11 = createDemoBooking("VH-2026-1011", neha, vehicle("KA-01-VH-1006"), blrAir, blrAir,
+                LocalDate.now().minusDays(80), LocalDate.now().minusDays(77), BookingStatus.COMPLETED,
+                PaymentStatus.SUCCESS, PaymentMethod.CARD, "CARD: **** 9090", "Family holiday");
+        createDemoBooking("VH-2026-1012", ananya, vehicle("KA-01-VH-2004"), blrHub, blrHub,
+                LocalDate.now().plusDays(25), LocalDate.now().plusDays(27), BookingStatus.CONFIRMED,
+                PaymentStatus.SUCCESS, PaymentMethod.UPI, "UPI: ananya@upi", "Daily commute");
+
+        createDemoReview(b3, rohan, 5, "Comfortable family SUV", "Clean vehicle, smooth pickup, and plenty of room for luggage.");
+        createDemoReview(b7, vikram, 4, "Fun weekend motorcycle", "The bike was responsive and well maintained throughout the trip.");
+        createDemoReview(b10, simran, 5, "Easy airport transfer", "Excellent vehicle condition and a very convenient pickup hub.");
+        createDemoReview(b11, neha, 4, "Spacious road trip car", "Comfortable on highways with a helpful and clear booking process.");
+
         // Maintenance record
         Maintenance m1 = new Maintenance();
         m1.setVehicle(ktm);
@@ -361,6 +411,35 @@ public class DataInitializer implements CommandLineRunner {
         return userRepository.save(u);
     }
 
+    private void ensureDemoUsers() {
+        ensureUser("Arjun Mehta (Admin)", "admin@vehiclehub.com", "Admin@123",
+                "+91-98000-00001", "DL-ADM-2026001", "VehicleHub HQ, Bengaluru", Role.ADMIN);
+        ensureUser("Rohan Sharma", "rohan@example.com", "Customer@123",
+                "+91-98111-22334", "KA01-20210045891", "14 Indiranagar 100ft Rd, Bengaluru", Role.CUSTOMER);
+        ensureUser("Priya Nair", "priya@example.com", "Customer@123",
+                "+91-98222-33445", "MH02-20220078123", "22 Pali Hill, Bandra, Mumbai", Role.CUSTOMER);
+        ensureUser("Neha Kapoor", "neha@example.com", "Customer@123",
+                "+91-98333-44556", "DL04-20230091234", "8 Koramangala 5th Block, Bengaluru", Role.CUSTOMER);
+        ensureUser("Ananya Iyer", "ananya@example.com", "Customer@123",
+                "+91-98444-55667", "TN09-20240123456", "16 Adyar Main Road, Chennai", Role.CUSTOMER);
+        ensureUser("Vikram Singh", "vikram@example.com", "Customer@123",
+                "+91-98555-66778", "RJ14-20221234567", "41 C Scheme, Jaipur", Role.CUSTOMER);
+        ensureUser("Kavya Rao", "kavya@example.com", "Customer@123",
+                "+91-98666-77889", "TS08-20239876543", "12 Jubilee Hills, Hyderabad", Role.CUSTOMER);
+        ensureUser("Rohit Deshmukh", "rohit@example.com", "Customer@123",
+                "+91-98777-88990", "MH12-20234567890", "19 Kalyani Nagar, Pune", Role.CUSTOMER);
+        ensureUser("Simran Kaur", "simran@example.com", "Customer@123",
+                "+91-98888-99001", "PB10-20235678901", "7 Sector 17, Chandigarh", Role.CUSTOMER);
+    }
+
+    private void ensureUser(String name, String email, String rawPass, String phone, String license,
+                            String address, Role role) {
+        if (userRepository.existsByEmailIgnoreCase(email)) {
+            return;
+        }
+        createUser(name, email, rawPass, phone, license, address, role);
+    }
+
     private Location createLocation(String name, String city, String address, String phone) {
         Location l = new Location();
         l.setName(name);
@@ -418,5 +497,90 @@ public class DataInitializer implements CommandLineRunner {
         c.setUsedCount(usedCount);
         c.setActive(true);
         return couponRepository.save(c);
+    }
+
+    private Vehicle vehicle(String registrationNumber) {
+        return vehicleRepository.findByRegistrationNumberIgnoreCase(registrationNumber)
+                .orElseThrow(() -> new IllegalStateException("Demo vehicle missing: " + registrationNumber));
+    }
+
+    private Booking createDemoBooking(String reference, User customer, Vehicle vehicle, Location pickup,
+                                      Location returnLocation, LocalDate pickupDate, LocalDate returnDate,
+                                      BookingStatus status, PaymentStatus paymentStatus, PaymentMethod method,
+                                      String paymentReference, String notes) {
+        int days = (int) (returnDate.toEpochDay() - pickupDate.toEpochDay() + 1);
+        BigDecimal base = vehicle.getPricePerDay().multiply(BigDecimal.valueOf(days));
+        BigDecimal tax = base.multiply(new BigDecimal("0.18")).setScale(2, java.math.RoundingMode.HALF_UP);
+        BigDecimal rental = base.add(tax).setScale(2, java.math.RoundingMode.HALF_UP);
+
+        Booking booking = new Booking();
+        booking.setBookingReference(reference);
+        booking.setCustomer(customer);
+        booking.setVehicle(vehicle);
+        booking.setPickupLocation(pickup);
+        booking.setReturnLocation(returnLocation);
+        booking.setPickupDate(pickupDate);
+        booking.setReturnDate(returnDate);
+        booking.setTotalDays(days);
+        booking.setDailyRateSnapshot(vehicle.getPricePerDay());
+        booking.setSecurityDepositSnapshot(vehicle.getSecurityDeposit());
+        booking.setBaseAmount(base);
+        booking.setDiscountAmount(BigDecimal.ZERO);
+        booking.setTaxAmount(tax);
+        booking.setFinalAmount(rental);
+        booking.setStatus(status);
+        booking.setRefundAmount(paymentStatus == PaymentStatus.REFUNDED ? rental.add(vehicle.getSecurityDeposit()) : BigDecimal.ZERO);
+        booking.setCancellationReason(status == BookingStatus.CANCELLED ? "Customer travel plan changed" : null);
+        booking.setCancelledAt(status == BookingStatus.CANCELLED ? Instant.now().minusSeconds(86400L * 5) : null);
+        booking.setNotes(notes);
+        Booking saved = bookingRepository.save(booking);
+
+        Payment payment = new Payment();
+        payment.setTransactionId("TXN-VH-" + reference.substring(reference.length() - 4));
+        payment.setBooking(saved);
+        payment.setCustomer(customer);
+        payment.setPaymentMethod(method);
+        payment.setPaymentReferenceMasked(paymentReference);
+        payment.setRentalAmount(rental);
+        payment.setDepositAmount(vehicle.getSecurityDeposit());
+        payment.setTotalPaid(paymentStatus == PaymentStatus.SUCCESS || paymentStatus == PaymentStatus.REFUNDED
+                ? rental.add(vehicle.getSecurityDeposit()) : BigDecimal.ZERO);
+        payment.setStatus(paymentStatus);
+        payment.setDepositStatus(paymentStatus == PaymentStatus.SUCCESS ? DepositStatus.HELD
+                : paymentStatus == PaymentStatus.REFUNDED ? DepositStatus.RELEASED : DepositStatus.NOT_COLLECTED);
+        payment.setRefundStatus(paymentStatus == PaymentStatus.REFUNDED ? RefundStatus.PROCESSED : RefundStatus.NONE);
+        payment.setRefundAmount(paymentStatus == PaymentStatus.REFUNDED ? saved.getRefundAmount() : BigDecimal.ZERO);
+        payment.setFailureReason(paymentStatus == PaymentStatus.FAILED ? "Demonstration bank decline" : null);
+        payment.setPaidAt(paymentStatus == PaymentStatus.SUCCESS || paymentStatus == PaymentStatus.REFUNDED
+                ? Instant.now().minusSeconds(86400L * 4) : null);
+        Payment savedPayment = paymentRepository.save(payment);
+
+        if (paymentStatus == PaymentStatus.SUCCESS || paymentStatus == PaymentStatus.REFUNDED) {
+            Invoice invoice = new Invoice();
+            invoice.setInvoiceNumber("INV-2026-" + reference.substring(reference.length() - 4));
+            invoice.setBooking(saved);
+            invoice.setPayment(savedPayment);
+            invoice.setSubtotal(base);
+            invoice.setDiscountAmount(BigDecimal.ZERO);
+            invoice.setTaxAmount(tax);
+            invoice.setDepositAmount(vehicle.getSecurityDeposit());
+            invoice.setTotalAmount(savedPayment.getTotalPaid());
+            invoice.setBillingName(customer.getFullName());
+            invoice.setBillingEmail(customer.getEmail());
+            invoice.setBillingAddress(customer.getAddress());
+            invoiceRepository.save(invoice);
+        }
+        return saved;
+    }
+
+    private void createDemoReview(Booking booking, User customer, int rating, String title, String comment) {
+        Review review = new Review();
+        review.setBooking(booking);
+        review.setCustomer(customer);
+        review.setVehicle(booking.getVehicle());
+        review.setRating(rating);
+        review.setTitle(title);
+        review.setComment(comment);
+        reviewRepository.save(review);
     }
 }

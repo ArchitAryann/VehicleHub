@@ -70,7 +70,7 @@ VehicleHub/
    ```sql
    SOURCE database/schema.sql;
    ```
-3. *(Optional)* Seed sample SQL directly via `database/sample-data.sql`. The Java `DataInitializer` is disabled by default and must be explicitly enabled for a local development database with `SEED_DATA_ENABLED=true`. Do not enable it in production.
+3. *(Optional)* Seed sample SQL directly via `database/sample-data.sql`. For the college demonstration, the Java `DataInitializer` is enabled by default and loads the repeatable demo dataset. Set `SEED_DATA_ENABLED=false` when using an already populated database.
 
 ### Environment Variables
 Set your MySQL credentials via environment variables (never commit real passwords):
@@ -79,8 +79,8 @@ Set your MySQL credentials via environment variables (never commit real password
 $env:DB_URL = "jdbc:mysql://localhost:3306/vehiclehub?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
 $env:DB_USERNAME = "root"
 $env:DB_PASSWORD = "your_mysql_password"
-$env:JPA_DDL_AUTO = "validate"  # use "update" only for local development
-$env:SEED_DATA_ENABLED = "false"
+$env:JPA_DDL_AUTO = "update"    # use "validate" only after schema deployment
+$env:SEED_DATA_ENABLED = "true"  # set false to skip demo seeding
 $env:SESSION_COOKIE_SECURE = "true"  # set false only for local HTTP development
 $env:MAIL_HOST = "smtp.example.com"    # leave empty to disable notifications
 $env:MAIL_PORT = "587"
@@ -103,8 +103,7 @@ SMTP settings are optional. If `MAIL_HOST` is empty, notification delivery is sk
 2. Start the Spring Boot server (serves both `/api/**` and `../frontend/` on `http://localhost:8080`):
    ```bash
    cd VehicleHub/backend
-   # For a fresh college-demo database, enable the realistic sample dataset first.
-   # PowerShell: $env:SEED_DATA_ENABLED = "true"
+   # For a fresh college-demo database, the default settings load the sample dataset.
    mvn spring-boot:run
    ```
 3. Open `http://localhost:8080/index.html` in your browser.
@@ -116,6 +115,12 @@ Set `$env:SEED_DATA_ENABLED = "true"` only on an isolated local database before 
 - **Admin:** `admin@vehiclehub.com` / `Admin@123` (sign in at `/admin-login.html`)
 - **Customer 1:** `rohan@example.com` / `Customer@123` (sign in at `/login.html`)
 - **Customer 2:** `priya@example.com` / `Customer@123` (sign in at `/login.html`)
+- **Customer 3:** `neha@example.com` / `Customer@123`
+- **Customer 4:** `ananya@example.com` / `Customer@123`
+- **Customer 5:** `vikram@example.com` / `Customer@123`
+- **Customer 6:** `kavya@example.com` / `Customer@123`
+- **Customer 7:** `rohit@example.com` / `Customer@123`
+- **Customer 8:** `simran@example.com` / `Customer@123`
 
 ### Active Sample Coupons
 - `WELCOME15` — 15% off (up to ₹1,500, min ₹1,500)
