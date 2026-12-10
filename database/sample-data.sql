@@ -77,7 +77,8 @@ INSERT INTO bookings (
  850.00, 2000.00, 2550.00, 0.00,
  459.00, 3009.00, 0.00, 'CONFIRMED',
  'City commute & airport drop', NOW(), NOW());
-INSERT INTO booking_coupons (booking_id, coupon_id, coupon_code_snapshot, discount_applied, applied_at) VALUES
+INSERT INTO booking_coupons (booking_id, coupon_id, coupon_code_snapshot, dcd "E:\Projects\VehicleDemo\VehicleHub\backend"
+mvn spring-boot:runiscount_applied, applied_at) VALUES
 (1, 1, 'WELCOME15', 1500.00, NOW());
 
 INSERT INTO payments (id, transaction_id, booking_id, customer_id, payment_method, payment_reference_masked, rental_amount, deposit_amount, total_paid, status, deposit_status, refund_status, refund_amount, paid_at, created_at) VALUES
